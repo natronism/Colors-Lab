@@ -108,10 +108,37 @@ function doLogout()
 	window.location.href = "index.html";
 }
 
+const maxColorLength = 50;
+
+function validateColor( name )
+{
+	let trimmed = String( name === undefined || name === null ? "" : name ).trim();
+
+	if( trimmed.length === 0 )
+	{
+		return { valid:false, error:"Please enter a color" };
+	}
+
+	if( trimmed.length > maxColorLength )
+	{
+		return { valid:false, error:"Color must be " + maxColorLength + " characters or fewer" };
+	}
+
+	return { valid:true, value:trimmed };
+}
+
 function addColor()
 {
 	let newColor = document.getElementById("colorText").value;
 	document.getElementById("colorAddResult").innerHTML = "";
+
+	let check = validateColor( newColor );
+	if( !check.valid )
+	{
+		document.getElementById("colorAddResult").innerHTML = check.error;
+		return;
+	}
+	newColor = check.value;
 	
 	let tmp = {color:newColor,userId:userId};
 	let jsonPayload = JSON.stringify( tmp );
@@ -182,4 +209,10 @@ function searchColor()
 		document.getElementById("colorSearchResult").innerHTML = err.message;
 	}
 	
+}
+
+/* global module */
+if( typeof module !== "undefined" && module.exports )
+{
+	module.exports = { validateColor, addColor, searchColor, readCookie, saveCookie };
 }
